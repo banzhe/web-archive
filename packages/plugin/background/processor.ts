@@ -34,13 +34,22 @@ async function markUnfinishedTasksAsFailed() {
 }
 
 let isInit = false
-Browser.runtime.onConnect.addListener(() => {
-  console.log('connect', isInit)
-  if (!isInit) {
-    isInit = true
-    markUnfinishedTasksAsFailed()
+let isProcessorLifecycleRegistered = false
+
+function registerProcessorLifecycleHandlers() {
+  if (isProcessorLifecycleRegistered) {
+    return
   }
-})
+
+  isProcessorLifecycleRegistered = true
+  Browser.runtime.onConnect.addListener(() => {
+    console.log('connect', isInit)
+    if (!isInit) {
+      isInit = true
+      markUnfinishedTasksAsFailed()
+    }
+  })
+}
 
 async function getTaskList(): Promise<SeriableSingleFileTask[]> {
   const { tasks } = await Browser.storage.local.get('tasks')
@@ -88,7 +97,7 @@ type CreateTaskOptions = {
 async function scrapePageData(singleFileSetting: SingleFileSetting, tabId: number) {
   await Browser.scripting.executeScript({
     target: { tabId },
-    files: ['/lib/single-file.js', '/lib/single-file-extension-core.js'],
+    files: ['lib/single-file.js', 'lib/single-file-extension-core.js'],
   })
   const { content } = await sendMessage('scrape-page-data', singleFileSetting, `content-script@${tabId}`)
   return content
@@ -168,4 +177,5 @@ export {
   createAndRunTask,
   getTaskList,
   clearFinishedTaskList,
+  registerProcessorLifecycleHandlers,
 }
