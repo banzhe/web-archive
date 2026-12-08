@@ -129,7 +129,7 @@ jobs:
           set -euo pipefail
           [ -n "${EXT_PRIVATE_KEY:-}" ] || { echo "::error::EXT_PRIVATE_KEY secret is missing"; exit 1; }
           (umask 077 && printf '%s\n' "$EXT_PRIVATE_KEY" > "$KEY_PATH")
-          pnpm dlx --package=crx3@2.0.0 crx3 -p "$KEY_PATH" -o "$CRX_FILE" -- "$DIST_DIR"
+          pnpm dlx crx3@2.0.0 -p "$KEY_PATH" -o "$CRX_FILE" -- "$DIST_DIR"
           node --input-type=module <<'NODE'
           import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
           import { createHash, createPublicKey } from 'node:crypto'
